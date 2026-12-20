@@ -1,10 +1,11 @@
 import { serve } from '@hono/node-server';
 import { buildApp } from './app.ts';
 import { config } from './config.ts';
-import { connect, migrate } from './db.ts';
+import { connect, migrate, waitForDb } from './db.ts';
 import { ensureAdminToken } from './service.ts';
 
 connect();
+await waitForDb();
 await migrate();
 const { token, generated } = await ensureAdminToken();
 const app = buildApp(token, config.publicUrl);

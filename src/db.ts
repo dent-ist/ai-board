@@ -158,3 +158,19 @@ const SCHEMA = [
 export async function migrate() {
   for (const s of SCHEMA) await exec(s);
 }
+
+/** Waits for the database to accept connections (a fresh MySQL container needs ~30s on first start). */
+export async function waitForDb(timeoutMs = 90_000) {
+  const start = Date.now();
+  let warned = false;
+  for (;;) {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch (e: any) {
+      if (Date.now() - start > timeoutMs) throw new Error(`database not reachable after ${timeoutMs / 1000}s (${e.code ?? e.message}). Check DATABASE_URL and that MySQL is running on that port.`);
+      if (!warned) { console.log(`Waiting for database (${e.code ?? e.message})...`); warned = true; }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}

@@ -1,8 +1,9 @@
-import { closeDb, connect, migrate } from './db.ts';
+import { closeDb, connect, migrate, waitForDb } from './db.ts';
 import { createAgent, ensureAdminToken } from './service.ts';
 
 const [cmd, ...args] = process.argv.slice(2);
 connect();
+await waitForDb();
 await migrate();
 if (cmd === 'add-agent') {
   const [name, vendor = 'other', ...role] = args;
