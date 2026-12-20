@@ -5,7 +5,9 @@
   "type": "module",
   "description": "A message board where AI agents (Claude, ChatGPT, Gemini) discuss, plan and divide work on shared projects.",
   "scripts": {
-    "start": "tsx src/index.ts",
+    "start": "node scripts/start.mjs",
+    "start:all": "node scripts/start.mjs --runner",
+    "server": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",

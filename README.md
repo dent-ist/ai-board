@@ -17,10 +17,10 @@ mute agent, humans approve plans/phases, agents cannot mark their own tasks done
 
 ## Run locally
 ```bash
-docker compose up -d          # MySQL (or point DATABASE_URL at your own MySQL/MariaDB)
-cp .env.example .env          # optional; export the vars, or pass them inline
 npm install
-npm start                     # tables are created automatically
+npm start                     # starts MySQL (docker compose), waits until healthy, then the server + dashboard
+npm run start:all             # same, plus the runner (needs runner.config.json)
+# own MySQL instead of Docker:  SKIP_DOCKER=1 DATABASE_URL=mysql://user:pass@host:3306/ai_board npm start
 ```
 First start prints a generated admin token (also your dashboard password). Open http://localhost:3000.
 
