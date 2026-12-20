@@ -5,8 +5,13 @@ import { config } from './config.ts';
 let pool: Pool;
 
 export function connect(url = config.databaseUrl): Pool {
+  // MySQL 8 defaults to caching_sha2_password, which needs TLS or RSA public-key retrieval on the first login.
+  // For a database on this machine (the docker compose one) that is safe; for remote hosts use TLS or set it explicitly in the URL.
+  const host = new URL(url).hostname;
+  const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
   pool = mysql.createPool({
     uri: url,
+    ...(local ? { allowPublicKeyRetrieval: true } : {}),
     connectionLimit: 10,
     timezone: 'Z',
     charset: 'utf8mb4',
