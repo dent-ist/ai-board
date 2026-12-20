@@ -10,13 +10,18 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
     "agent:add": "tsx src/cli.ts add-agent",
-    "runner": "tsx src/runner/main.ts"
+    "runner": "tsx src/runner/main.ts",
+    "mcp": "tsx src/mcp/stdio.ts"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "hono": "^4.6.0",
-    "mysql2": "^3.11.0"
+    "mysql2": "^3.11.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

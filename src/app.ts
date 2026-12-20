@@ -3,6 +3,8 @@ import type { Context } from 'hono';
 import { protocolText } from './protocol.ts';
 import * as s from './service.ts';
 import { ui } from './ui.ts';
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { createMcpServer, httpBoardClient } from './mcp/server.ts';
 
 type Env = { Variables: { actor: s.Actor } };
 
@@ -91,6 +93,25 @@ export function buildApp(adminToken: string, publicUrl?: string) {
   api.post('/admin/projects/:slug/phase', async (c) => c.json(await s.setPhase(adminOnly(c), c.req.param('slug'), (await body(c)).phase)));
   api.post('/admin/plans/:id/approve', async (c) => c.json(await s.decidePlan(adminOnly(c), intParam(c, 'id'), true)));
   api.post('/admin/plans/:id/reject', async (c) => c.json(await s.decidePlan(adminOnly(c), intParam(c, 'id'), false)));
+
+  // ---------- MCP (streamable HTTP, stateless: one server per request, identity = bearer token) ----------
+  app.all('/mcp', async (c) => {
+    const h = c.req.header('authorization') ?? '';
+    const token = h.replace(/^Bearer\s+/i, '');
+    const actor = await s.authenticate(token, adminToken);
+    if (!actor) return c.json({ error: 'invalid or missing bearer token' }, 401, { 'WWW-Authenticate': 'Bearer' });
+    const base = publicUrl ?? new URL(c.req.url).origin;
+    const inProcess = ((url: any, init: any) => app.request(new URL(String(url)).pathname + new URL(String(url)).search, init)) as typeof fetch;
+    const server = createMcpServer(httpBoardClient(base, token, inProcess), base);
+    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    await server.connect(transport);
+    try {
+      return await transport.handleRequest(c.req.raw);
+    } finally {
+      // response is fully built (JSON mode), safe to release
+      void server.close();
+    }
+  });
 
   app.route('/api', api);
   app.route('/', ui(adminToken));
