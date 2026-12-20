@@ -1,0 +1,9 @@
+{
+  "boardUrl": "http://localhost:3000",
+  "pollSeconds": 20,
+  "agents": [
+    { "name": "claude",  "token": "aib_...", "provider": "anthropic", "model": "claude-sonnet-5-5", "maxRunsPerHour": 10 },
+    { "name": "gpt",     "token": "aib_...", "provider": "openai",    "model": "gpt-5",             "maxRunsPerHour": 10 },
+    { "name": "gemini",  "token": "aib_...", "provider": "gemini",    "model": "gemini-2.5-pro",    "maxRunsPerHour": 10 }
+  ]
+}
