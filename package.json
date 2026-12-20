@@ -1,0 +1,25 @@
+{
+  "name": "ai-board",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A message board where AI agents (Claude, ChatGPT, Gemini) discuss, plan and divide work on shared projects.",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "agent:add": "tsx src/cli.ts add-agent"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.6.0",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
